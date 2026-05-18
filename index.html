@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Mini HaxBall</title>
+
+<script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.js"></script>
+
+<style>
+body{
+margin:0;
+overflow:hidden;
+background:#111;
+}
+</style>
+</head>
+
+<body>
+
+<script>
+
+const config = {
+type: Phaser.AUTO,
+width: 1000,
+height: 600,
+backgroundColor: '#2f7d32',
+
+physics: {
+default: 'arcade',
+arcade: {
+debug:false
+}
+},
+
+scene:{
+create:create,
+update:update
+}
+};
+
+const game = new Phaser.Game(config);
+
+let player;
+let enemy;
+let ball;
+
+let cursors;
+
+let playerScore = 0;
+let enemyScore = 0;
+
+let scoreText;
+
+function create(){
+
+this.add.rectangle(500,300,4,600,0xffffff);
+
+this.add.circle(500,300,80)
+.setStrokeStyle(4,0xffffff);
+
+const leftGoal = this.add.rectangle(20,300,40,200,0xffffff);
+this.physics.add.existing(leftGoal,true);
+
+const rightGoal = this.add.rectangle(980,300,40,200,0xffffff);
+this.physics.add.existing(rightGoal,true);
+
+player = this.add.circle(200,300,30,0x2196f3);
+this.physics.add.existing(player);
+
+player.body.setCollideWorldBounds(true);
+player.body.setBounce(1);
+
+enemy = this.add.circle(800,300,30,0xff4444);
+this.physics.add.existing(enemy);
+
+enemy.body.setCollideWorldBounds(true);
+enemy.body.setBounce(1);
+
+ball = this.add.circle(500,300,20,0xffffff);
+this.physics.add.existing(ball);
+
+ball.body.setCollideWorldBounds(true);
+ball.body.setBounce(1);
+
+this.physics.add.collider(player,ball);
+this.physics.add.collider(enemy,ball);
+this.physics.add.collider(player,enemy);
+
+this.physics.add.overlap(ball,leftGoal,()=>{
+
+enemyScore++;
+resetBall();
+
+});
+
+this.physics.add.overlap(ball,rightGoal,()=>{
+
+playerScore++;
+resetBall();
+
+});
+
+scoreText = this.add.text(440,20,'0 : 0',{
+fontSize:'40px',
+color:'#fff'
+});
+
+cursors = this.input.keyboard.createCursorKeys();
+
+}
+
+function update(){
+
+player.body.setVelocity(0);
+
+const speed = 300;
+
+if(cursors.left.isDown){
+player.body.setVelocityX(-speed);
+}
+
+if(cursors.right.isDown){
+player.body.setVelocityX(speed);
+}
+
+if(cursors.up.isDown){
+player.body.setVelocityY(-speed);
+}
+
+if(cursors.down.isDown){
+player.body.setVelocityY(speed);
+}
+
+game.scene.scenes[0].physics.moveToObject(enemy,ball,200);
+
+scoreText.setText(playerScore + ' : ' + enemyScore);
+
+}
+
+function resetBall(){
+
+ball.body.setVelocity(0);
+
+ball.x = 500;
+ball.y = 300;
+
+player.x = 200;
+player.y = 300;
+
+enemy.x = 800;
+enemy.y = 300;
+
+}
+
+</script>
+
+</body>
+</html>
